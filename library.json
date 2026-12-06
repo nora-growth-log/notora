@@ -1,0 +1,74 @@
+[
+  {
+    "id": "lib-deploy-vercel",
+    "v": 1,
+    "view": "flow",
+    "title": "Đưa một app web lên Vercel (từ GitHub)",
+    "category": "Làm web",
+    "time": "10–15 phút",
+    "summary": "Đưa một trang web/app tĩnh (có file index.html) lên mạng với link dạng ten-app.vercel.app. Từ lúc tạo repo GitHub, đăng nhập, đến khi có link chạy được và cách cập nhật về sau.",
+    "needs": "• Thư mục code của app, trong đó có file index.html nằm ngay ngoài cùng (không nằm trong thư mục con).\n• Tài khoản GitHub (hiện tại: nora-growth-log).\n• Tài khoản Vercel đăng nhập bằng GitHub (gói Hobby miễn phí).\n• Mở sẵn Gmail để nhận mã xác minh nếu Vercel hỏi.",
+    "steps": [
+      {
+        "t": "Đăng nhập GitHub",
+        "n": "Đăng nhập tài khoản nora-growth-log. Nếu đã đăng nhập rồi thì bỏ qua bước này.",
+        "u": "https://github.com/login"
+      },
+      {
+        "t": "Tạo repo trống",
+        "n": "Repository name: tên app (viết thường, không dấu, dùng dấu gạch ngang, ví dụ: notora).\nChọn Public.\nKHÔNG tick “Add a README”, .gitignore hay license, để repo trống hoàn toàn.\nBấm Create repository.",
+        "u": "https://github.com/new"
+      },
+      {
+        "t": "Đưa code lên repo",
+        "n": "Cách 1 (tự làm): trong repo vừa tạo, bấm “uploading an existing file”, kéo thả toàn bộ file của app vào (index.html, icon, manifest.json…), rồi bấm Commit changes.\nCách 2 (nhờ Claude): nhắn “đẩy code lên repo nora-growth-log/ten-repo”, Claude sẽ đẩy giúp.",
+        "u": "https://github.com/nora-growth-log?tab=repositories"
+      },
+      {
+        "t": "index.html đã nằm ngay trang chính của repo chưa?",
+        "d": true,
+        "n": "Có → sang bước tiếp theo.\nKhông (nằm trong thư mục con) → di chuyển file ra ngoài, hoặc ghi nhớ tên thư mục đó để chọn ở mục Root Directory khi import vào Vercel."
+      },
+      {
+        "t": "Đăng nhập Vercel bằng GitHub",
+        "n": "Chọn “Continue with GitHub”. Lần đầu GitHub sẽ hỏi cho phép Vercel truy cập repo: chọn All repositories hoặc chọn đúng repo vừa tạo.",
+        "u": "https://vercel.com/login"
+      },
+      {
+        "t": "Import repo vào Vercel",
+        "n": "Ở mục Import Git Repository, chọn tài khoản nora-growth-log, tìm tên repo và bấm Import.\nNếu không thấy repo: bấm “Adjust GitHub App Permissions” để cấp quyền cho repo đó.",
+        "u": "https://vercel.com/new"
+      },
+      {
+        "t": "Kiểm tra cấu hình rồi bấm Deploy",
+        "n": "Project Name: tên app.\nApplication Preset: Other (với web HTML thuần).\nRoot Directory: ./ (hoặc thư mục chứa index.html).\nKhông cần sửa Build Settings. Bấm Deploy."
+      },
+      {
+        "t": "Vercel có hỏi “Verify Your Identity” không?",
+        "d": true,
+        "n": "Có → bấm Send Code, mở Gmail lấy mã 6 số từ Vercel, gõ vào rồi bấm Verify Code. Không gửi mã cho ai, kể cả Claude.\nKhông → sang bước tiếp theo.",
+        "u": "https://mail.google.com"
+      },
+      {
+        "t": "Chờ “Deployed to Production” và mở thử link",
+        "n": "Thường mất 5–30 giây. Bấm vào ảnh xem trước hoặc nút Visit để mở trang. Kiểm tra cả trên điện thoại.",
+        "u": "https://vercel.com/dashboard"
+      },
+      {
+        "t": "(Tùy chọn) Đổi tên link cho gọn",
+        "n": "Vào project → Settings → Domains. Nếu tên đẹp đã có người dùng, Vercel sẽ tự thêm đuôi (ví dụ notora-iota.vercel.app). Bấm ⋯ → Edit để đổi sang tên khác còn trống, ví dụ nora-notora.vercel.app.",
+        "u": "https://vercel.com/dashboard"
+      },
+      {
+        "t": "Cập nhật app về sau",
+        "n": "Mỗi lần sửa code, chỉ cần đưa file mới lên đúng repo đó (upload đè hoặc nhờ Claude đẩy). Vercel tự deploy lại sau khoảng 30 giây, link giữ nguyên.\nXem lịch sử các lần deploy ở tab Deployments của project.",
+        "u": "https://vercel.com/dashboard"
+      }
+    ],
+    "notes": "• Mỗi app nên có một repo riêng. Đừng bỏ app mới vào repo của app khác (ví dụ my-life-dashboard), vì nó sẽ thành link con của app kia.\n• Repo phải trống khi tạo (không README) thì mới đẩy code từ máy lên dễ dàng.\n• App lưu dữ liệu bằng trình duyệt (localStorage) thì mỗi máy có dữ liệu riêng. Muốn đồng bộ giữa điện thoại và máy tính thì cần thêm Firebase.\n• Gói Hobby của Vercel miễn phí, đủ cho app cá nhân.\n• Lỗi 404 ngay sau khi deploy: đợi 1 phút rồi tải lại; nếu vẫn lỗi thì kiểm tra index.html có nằm đúng Root Directory không.",
+    "tags": ["vercel", "github", "deploy"],
+    "pinned": true,
+    "created": 1796539500000,
+    "updated": 1796539500000
+  }
+]

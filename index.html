@@ -111,6 +111,29 @@ button{cursor:pointer}
 .box h3{font-size:15px;margin-bottom:6px}
 .box p{margin:0;white-space:pre-wrap}
 .stamp{margin-top:20px;font-size:13px;color:var(--mute)}
+.lnk{display:inline-flex;align-items:center;gap:6px;margin-top:8px;min-height:36px;padding:0 12px;border-radius:10px;background:color-mix(in srgb,var(--acc) 12%,transparent);color:var(--acc);font-weight:600;font-size:14px;text-decoration:none;overflow-wrap:anywhere}
+.lnk:hover{background:var(--acc);color:#fff}
+.seg{display:inline-flex;background:var(--soft);border-radius:12px;padding:4px;gap:4px;margin-top:20px}
+.seg button{min-height:36px;border:0;border-radius:9px;padding:0 14px;background:none;font-weight:500;color:var(--mute)}
+.seg button.on{background:var(--card);color:var(--head);box-shadow:0 1px 3px rgb(0 0 0/.12)}
+.flow{display:flex;flex-direction:column;align-items:center;margin-top:18px}
+.cap{padding:10px 26px;border-radius:999px;background:var(--pri);color:#fff;font-weight:600}
+:root[data-theme=dark] .cap{color:#0B1120}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .cap{color:#0B1120}}
+.arr{width:2px;height:30px;background:var(--line);position:relative}
+.arr::after{content:"";position:absolute;bottom:-1px;left:-5px;border:6px solid transparent;border-top:8px solid var(--line);border-bottom:0}
+.node{width:min(100%,600px);background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:14px 16px;display:grid;grid-template-columns:40px minmax(0,1fr);gap:12px}
+.node .num{width:40px;height:40px;font-size:15px}
+.node.done{border-color:var(--acc)}
+.node.done b{text-decoration:line-through;color:var(--mute)}
+.node.q{border-style:dashed;border-color:var(--acc);background:color-mix(in srgb,var(--acc) 6%,var(--card))}
+.node.q .num{border-radius:8px;transform:rotate(45deg)}
+.node.q .num span{transform:rotate(-45deg)}
+.tag{display:inline-block;font-size:12px;font-weight:600;color:var(--acc);margin-bottom:2px}
+.es .opt{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;padding:0 8px 4px;font-size:14px;color:var(--mute)}
+.es .opt input[type=url]{flex:1 1 220px;border:1px solid var(--line);border-radius:10px;min-height:38px;padding:6px 10px;font-size:15px;color:var(--ink)}
+.es .opt label{display:flex;gap:6px;align-items:center;margin:0;font-weight:400;color:var(--mute);font-size:14px}
+.es .opt input[type=checkbox]{width:18px;height:18px;min-height:0}
 .hero{max-width:520px;margin:8vh auto;text-align:center}
 .hero img{width:120px;height:120px}
 .hero h1{font-size:clamp(30px,4vw,44px);margin:12px 0}
@@ -158,9 +181,11 @@ const I = {
 };
 
 let items = [], cat = 'Tất cả', sel = null, mode = 'view', draft = null, q = '';
-let store = null, done = {};
-const LK = 'notora.items', DK = 'notora.done';
-try { done = JSON.parse(localStorage.getItem(DK) || '{}'); } catch (e) {}
+let store = null, done = {}, views = {}, gone = [];
+const LK = 'notora.items', DK = 'notora.done', VK = 'notora.views', GK = 'notora.deleted';
+try { done = JSON.parse(localStorage.getItem(DK) || '{}'); views = JSON.parse(localStorage.getItem(VK) || '{}'); gone = JSON.parse(localStorage.getItem(GK) || '[]'); } catch (e) {}
+const saveKey = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+const linkBtn = u => /^https:\/\//i.test(u || '') ? `<a class="lnk" href="${esc(u)}" target="_blank" rel="noopener">Mở trang: ${esc(u.replace(/^https:\/\//i, '').replace(/\/$/, ''))} ↗</a>` : '';
 const saveDone = () => { try { localStorage.setItem(DK, JSON.stringify(done)); } catch (e) {} };
 
 /* ---------- storage: claude db (per-user private) with local fallback ---------- */
@@ -226,6 +251,7 @@ function renderMain(){
   }
   const d = done[it.id] || [];
   const n = (it.steps || []).length, k = d.filter(Boolean).length;
+  const flow = (views[it.id] || it.view) === 'flow';
   m.innerHTML = `<article class="sheet">
     <button class="btn g back" data-act="back">${I.back} Danh sách</button>
     <div class="sh-top"><h1>${esc(it.title || 'Chưa đặt tên')}</h1>
@@ -238,10 +264,15 @@ function renderMain(){
     <div class="meta"><span class="chip">${esc(it.category || 'Chưa phân loại')}</span>${(it.tags || []).map(t => `<span class="chip">#${esc(t)}</span>`).join('')}${it.time ? `<span>Khoảng ${esc(it.time)}</span>` : ''}</div>
     ${it.summary ? `<p class="lead">${esc(it.summary)}</p>` : ''}
     ${it.needs ? `<div class="box"><h3>Cần chuẩn bị</h3><p>${esc(it.needs)}</p></div>` : ''}
-    ${n ? `<div class="prog"><span>${k}/${n} bước</span><div class="bar"><i style="width:${n ? k / n * 100 : 0}%"></i></div>${k ? '<button class="btn g" data-act="reset">Làm lại</button>' : ''}</div>` : ''}
-    <ol class="steps">${(it.steps || []).map((s, i) => `<li class="step${d[i] ? ' done' : ''}">
+    ${n ? `<div class="seg" role="tablist"><button class="${flow ? '' : 'on'}" data-view="list">Danh sách</button><button class="${flow ? 'on' : ''}" data-view="flow">Sơ đồ</button></div>
+    <div class="prog"><span>${k}/${n} bước</span><div class="bar"><i style="width:${n ? k / n * 100 : 0}%"></i></div>${k ? '<button class="btn g" data-act="reset">Làm lại</button>' : ''}</div>` : ''}
+    ${flow && n ? `<div class="flow"><div class="cap">Bắt đầu</div>${(it.steps || []).map((s, i) => `<div class="arr"></div>
+      <div class="node${d[i] ? ' done' : ''}${s.d ? ' q' : ''}"><button class="num" data-step="${i}" aria-label="Đánh dấu bước ${i + 1}"><span>${d[i] ? '✓' : i + 1}</span></button>
+      <div>${s.d ? '<span class="tag">Kiểm tra</span>' : ''}<b style="color:var(--head);font-weight:600;display:block;white-space:pre-wrap">${esc(s.t)}</b>${s.n ? `<p style="margin:4px 0 0;font-size:15px;white-space:pre-wrap">${esc(s.n)}</p>` : ''}${linkBtn(s.u)}</div></div>`).join('')}
+      <div class="arr"></div><div class="cap">Hoàn thành</div></div>`
+    : `<ol class="steps">${(it.steps || []).map((s, i) => `<li class="step${d[i] ? ' done' : ''}">
       <button class="num" data-step="${i}" aria-label="Đánh dấu bước ${i + 1}">${d[i] ? '✓' : i + 1}</button>
-      <div class="txt"><b>${esc(s.t)}</b>${s.n ? `<p>${esc(s.n)}</p>` : ''}</div></li>`).join('')}</ol>
+      <div class="txt">${s.d ? '<span class="tag">Kiểm tra</span>' : ''}<b>${esc(s.t)}</b>${s.n ? `<p>${esc(s.n)}</p>` : ''}${linkBtn(s.u)}</div></li>`).join('')}</ol>`}
     ${it.notes ? `<div class="box"><h3>Lưu ý & mẹo</h3><p>${esc(it.notes)}</p></div>` : ''}
     <p class="stamp">Tạo ${fmt(it.created)} · Cập nhật ${fmt(it.updated)}</p>
   </article>`;
@@ -262,7 +293,9 @@ function renderEditor(){
     <div id="steps">${d.steps.map((s, i) => `<div class="es">
       <span class="n">${i + 1}</span>
       <div><input data-st="${i}" data-k="t" value="${esc(s.t)}" placeholder="Bước ${i + 1}: làm gì" aria-label="Bước ${i + 1}">
-        <textarea data-st="${i}" data-k="n" placeholder="Chi tiết, lưu ý cho bước này (không bắt buộc)" aria-label="Chi tiết bước ${i + 1}">${esc(s.n)}</textarea></div>
+        <textarea data-st="${i}" data-k="n" placeholder="Chi tiết, lưu ý cho bước này (không bắt buộc)" aria-label="Chi tiết bước ${i + 1}">${esc(s.n)}</textarea>
+        <div class="opt"><input type="url" data-st="${i}" data-k="u" value="${esc(s.u)}" placeholder="Link trang web (https://…)" aria-label="Link bước ${i + 1}">
+          <label><input type="checkbox" data-st="${i}" data-k="d"${s.d ? ' checked' : ''}> Bước kiểm tra</label></div></div>
       <div class="mv"><button type="button" class="mini" data-mv="${i}" data-dir="-1" aria-label="Lên">${I.up}</button>
         <button type="button" class="mini" data-mv="${i}" data-dir="1" aria-label="Xuống">${I.down}</button>
         <button type="button" class="mini" data-rm="${i}" aria-label="Xóa bước">${I.x}</button></div></div>`).join('')}</div>
@@ -276,7 +309,7 @@ function readForm(){
   const v = id => $('#' + id)?.value.trim() || '';
   Object.assign(draft, {title:v('fT'), category:v('fC'), time:v('fTime'), summary:v('fS'), needs:v('fN'), notes:v('fNo'),
     tags:v('fTag').split(',').map(s => s.trim()).filter(Boolean)});
-  document.querySelectorAll('[data-st]').forEach(el => { draft.steps[+el.dataset.st][el.dataset.k] = el.value; });
+  document.querySelectorAll('[data-st]').forEach(el => { draft.steps[+el.dataset.st][el.dataset.k] = el.type === 'checkbox' ? el.checked : el.value.trim() && el.dataset.k === 'u' && !/^https?:\/\//i.test(el.value.trim()) ? 'https://' + el.value.trim() : el.value; });
 }
 const render = () => { renderRail(); renderList(); renderMain(); };
 
@@ -297,7 +330,7 @@ $('#rail').onclick = e => { const b = e.target.closest('[data-cat]'); if (b) { c
 $('#list').onclick = e => { const b = e.target.closest('[data-id]'); if (!b) return; sel = b.dataset.id; mode = 'view'; renderList(); renderMain(); window.scrollTo(0, 0); };
 $('#main').addEventListener('submit', async e => {
   e.preventDefault(); readForm();
-  draft.steps = draft.steps.filter(s => s.t.trim() || s.n.trim());
+  draft.steps = draft.steps.filter(s => (s.t || '').trim() || (s.n || '').trim() || (s.u || '').trim()); draft.edited = true;
   if (!draft.title) { toast('Hãy đặt tên cho quy trình'); return; }
   const it = draft; draft = null; mode = 'view'; sel = it.id; delete done[it.id]; saveDone();
   await save(it); toast('Đã lưu');
@@ -308,6 +341,7 @@ $('#main').addEventListener('click', async e => {
   if (t.dataset.step != null && it) {
     const d = done[it.id] = done[it.id] || []; d[+t.dataset.step] = !d[+t.dataset.step]; saveDone(); renderMain(); return;
   }
+  if (t.dataset.view && it) { views[it.id] = t.dataset.view; saveKey(VK, views); renderMain(); return; }
   if (t.dataset.mv != null) { readForm(); const i = +t.dataset.mv, j = i + (+t.dataset.dir); if (j >= 0 && j < draft.steps.length) { [draft.steps[i], draft.steps[j]] = [draft.steps[j], draft.steps[i]]; renderEditor(); } return; }
   if (t.dataset.rm != null) { readForm(); draft.steps.splice(+t.dataset.rm, 1); if (!draft.steps.length) draft.steps.push({t:'', n:''}); renderEditor(); return; }
   switch (t.dataset.act) {
@@ -320,7 +354,7 @@ $('#main').addEventListener('click', async e => {
     case 'pin': await save({...it, pinned:!it.pinned}); toast(it.pinned ? 'Đã bỏ ghim' : 'Đã ghim'); break;
     case 'dup': { const c = {...JSON.parse(JSON.stringify(it)), id:uid(), title:it.title + ' (bản sao)', pinned:false, created:Date.now()}; sel = c.id; await save(c); toast('Đã nhân bản'); break; }
     case 'del': ask('Xóa quy trình này?', '“' + (it.title || 'Chưa đặt tên') + '” sẽ bị xóa vĩnh viễn.', async () => {
-      items = items.filter(i => i.id !== it.id); delete done[it.id]; saveDone(); sel = null; render(); await remove(it.id); toast('Đã xóa'); }); break;
+      items = items.filter(i => i.id !== it.id); if (it.lib) { gone.push(it.id); saveKey(GK, gone); } delete done[it.id]; saveDone(); sel = null; render(); await remove(it.id); toast('Đã xóa'); }); break;
     case 'sample': { const s = {id:uid(), title:'Tạo bảng tổng hợp bằng PivotTable trong Excel', category:'Excel', time:'10 phút',
       summary:'Dùng khi cần tổng hợp nhanh doanh số theo tháng, khu vực hoặc sản phẩm từ một bảng dữ liệu dài.',
       needs:'Bảng dữ liệu có dòng tiêu đề, không có dòng trống ở giữa.',
@@ -338,6 +372,18 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') $('#modal').
 /* ---------- boot ---------- */
 items = local.load();
 render();
+/* library: procedures shipped in library.json are merged in; user edits and deletions win */
+fetch('library.json', {cache:'no-cache'}).then(r => r.ok ? r.json() : []).then(lib => {
+  let changed = false;
+  for (const L of lib) {
+    if (!L || !L.id || gone.includes(L.id)) continue;
+    const i = items.findIndex(x => x.id === L.id);
+    const fresh = {...L, lib:true, edited:false, pinned: i >= 0 ? items[i].pinned : !!L.pinned};
+    if (i < 0) { items.push(fresh); changed = true; }
+    else if (!items[i].edited && (items[i].v || 0) < (L.v || 0)) { items[i] = fresh; changed = true; }
+  }
+  if (changed) { local.persist(); if (mode !== 'edit') render(); else { renderRail(); renderList(); } }
+}).catch(() => {});
 (async () => {
   try {
     if (!window.claude?.use) return;
