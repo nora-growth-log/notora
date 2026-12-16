@@ -66,9 +66,80 @@
       }
     ],
     "notes": "• Mỗi app nên có một repo riêng. Đừng bỏ app mới vào repo của app khác (ví dụ my-life-dashboard), vì nó sẽ thành link con của app kia.\n• Repo phải trống khi tạo (không README) thì mới đẩy code từ máy lên dễ dàng.\n• App lưu dữ liệu bằng trình duyệt (localStorage) thì mỗi máy có dữ liệu riêng. Muốn đồng bộ giữa điện thoại và máy tính thì cần thêm Firebase.\n• Gói Hobby của Vercel miễn phí, đủ cho app cá nhân.\n• Lỗi 404 ngay sau khi deploy: đợi 1 phút rồi tải lại; nếu vẫn lỗi thì kiểm tra index.html có nằm đúng Root Directory không.",
-    "tags": ["vercel", "github", "deploy"],
+    "tags": [
+      "vercel",
+      "github",
+      "deploy"
+    ],
     "pinned": true,
     "created": 1796539500000,
     "updated": 1796539500000
+  },
+  {
+    "id": "lib-sleep-science",
+    "v": 1,
+    "view": "flow",
+    "title": "Ngủ ngon theo khoa học giấc ngủ",
+    "category": "Sức khỏe",
+    "time": "15 phút đọc · áp dụng hằng ngày",
+    "summary": "Hiểu bộ não làm gì khi ngủ (chu kỳ, sóng não, adenosine, đồng hồ sinh học, REM, trí nhớ) qua trang minh họa động, rồi áp dụng thành thói quen ngủ hằng ngày. Mỗi bước có link mở đúng phần minh họa.",
+    "needs": "• Mở trang minh họa: notora-iota.vercel.app/giac-ngu.html\n• Một giờ thức dậy cố định bạn có thể giữ cả tuần.",
+    "steps": [
+      {
+        "t": "Xem tổng quan một đêm ngủ",
+        "n": "Mỗi đêm có 4–6 chu kỳ, mỗi chu kỳ khoảng 90 phút. Ngủ sâu (N3) dồn ở đầu đêm, REM dài dần về sáng.",
+        "u": "https://notora-iota.vercel.app/giac-ngu.html#chu-ky"
+      },
+      {
+        "t": "Nhận diện các giai đoạn qua sóng não",
+        "n": "N1 lơ mơ (theta), N2 có thoi ngủ và phức hợp K, N3 sóng delta chậm, REM sóng nhanh, mắt đảo, cơ bị khóa.",
+        "u": "https://notora-iota.vercel.app/giac-ngu.html#song-nao"
+      },
+      {
+        "t": "Hiểu vì sao buồn ngủ",
+        "n": "Áp lực ngủ (adenosine) tăng theo giờ thức; đồng hồ sinh học giữ tỉnh táo ban ngày. Khoảng cách giữa hai lực = mức buồn ngủ.",
+        "u": "https://notora-iota.vercel.app/giac-ngu.html#ap-luc"
+      },
+      {
+        "t": "Uống cà phê trước đầu giờ chiều",
+        "n": "Caffeine chặn thụ thể adenosine, thời gian bán thải khoảng 5 tiếng. Uống cách giờ ngủ ít nhất 8 tiếng.",
+        "u": "https://notora-iota.vercel.app/giac-ngu.html#ca-phe"
+      },
+      {
+        "t": "Giữ giờ thức dậy cố định, ra nắng buổi sáng",
+        "n": "10–30 phút ánh sáng ngoài trời sau khi dậy để chỉnh đồng hồ sinh học (SCN), kéo giờ buồn ngủ tối về sớm.",
+        "u": "https://notora-iota.vercel.app/giac-ngu.html#nhip"
+      },
+      {
+        "t": "Hạ đèn 1–2 tiếng trước giờ ngủ",
+        "n": "Ánh sáng mạnh, nhất là ánh xanh, kìm melatonin. Dùng đèn vàng, giảm sáng màn hình.",
+        "u": "https://notora-iota.vercel.app/giac-ngu.html#nhip"
+      },
+      {
+        "t": "Ngủ đủ 7 tiếng trở lên, không cắt phần cuối đêm",
+        "n": "Cắt 2 tiếng cuối là mất phần lớn REM — giai đoạn xử lý cảm xúc và liên kết ký ức.",
+        "u": "https://notora-iota.vercel.app/giac-ngu.html#rem"
+      },
+      {
+        "t": "Ôn bài trước khi ngủ",
+        "n": "Trong NREM, sóng chậm, thoi ngủ và gợn sóng hồi hải mã khớp nhau để chuyển ký ức sang vỏ não.",
+        "u": "https://notora-iota.vercel.app/giac-ngu.html#tri-nho"
+      },
+      {
+        "t": "Trằn trọc quá 20 phút?",
+        "d": true,
+        "n": "Có → ra khỏi giường, làm việc nhẹ dưới đèn mờ, buồn ngủ lại mới quay vào.\nKhông → cứ nằm thư giãn.",
+        "u": "https://notora-iota.vercel.app/giac-ngu.html#ap-dung"
+      }
+    ],
+    "notes": "• Ngủ trưa 10–20 phút, trước 15 giờ.\n• Rượu giúp dễ thiếp đi nhưng cắt bớt REM.\n• Vai trò “dọn rác” của giấc ngủ (hệ glymphatic) vẫn đang được tranh luận — xem phần 9 trên trang minh họa.\n• Mất ngủ kéo dài hay ngáy kèm ngưng thở nên đi khám chuyên khoa giấc ngủ.",
+    "tags": [
+      "giấc ngủ",
+      "sức khỏe",
+      "khoa học thần kinh"
+    ],
+    "pinned": true,
+    "created": 1797438000000,
+    "updated": 1797438000000
   }
 ]
